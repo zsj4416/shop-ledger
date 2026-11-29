@@ -47,6 +47,27 @@ public class TransactionDao {
         return new Page<>(items, page, size, total);
     }
 
+    /** 按筛选条件取出全部匹配记录，供导出使用（不分页）。 */
+    public List<Transaction> listAll(String type, Long categoryId, LocalDate start, LocalDate end,
+                                     String keyword) {
+        StringBuilder where = new StringBuilder(" WHERE 1=1");
+        List<Object> params = new ArrayList<>();
+        appendConditions(where, params, type, categoryId, start, end, keyword);
+        String sql = BASE_SELECT + where + " ORDER BY t.txn_date DESC, t.id DESC";
+        List<Transaction> items = new ArrayList<>();
+        try (Connection conn = Db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            bind(ps, params);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    items.add(map(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("导出收支记录失败", e);
+        }
+        return items;
+    }
+
     public long count(String type, Long categoryId, LocalDate start, LocalDate end, String keyword) {
         StringBuilder where = new StringBuilder(" WHERE 1=1");
         List<Object> params = new ArrayList<>();

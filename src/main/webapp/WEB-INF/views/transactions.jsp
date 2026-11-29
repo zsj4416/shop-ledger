@@ -43,6 +43,18 @@
         <div class="col-12 d-flex flex-wrap align-items-center gap-2 mt-2">
             <button class="btn btn-dark btn-sm" type="submit"><i class="bi bi-search me-1"></i>查询</button>
             <a class="btn btn-outline-secondary btn-sm" href="${ctx}/transactions">重置</a>
+            <c:url var="csvUrl" value="/transactions">
+                <c:param name="export" value="csv"/>
+                <c:param name="type" value="${filterType}"/>
+                <c:param name="categoryId" value="${filterCategoryId > 0 ? filterCategoryId : ''}"/>
+                <c:param name="start" value="${filterStart}"/>
+                <c:param name="end" value="${filterEnd}"/>
+                <c:param name="keyword" value="${filterKeyword}"/>
+            </c:url>
+            <a class="btn btn-outline-secondary btn-sm" href="${csvUrl}"
+               title="按当前筛选条件导出，Excel 可直接打开">
+                <i class="bi bi-download me-1"></i>导出
+            </a>
             <div class="quick-ranges ms-md-2">
                 <button class="btn btn-outline-secondary" type="button" data-range="month">本月</button>
                 <button class="btn btn-outline-secondary" type="button" data-range="30">近 30 天</button>

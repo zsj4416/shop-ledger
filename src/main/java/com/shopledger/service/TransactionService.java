@@ -8,6 +8,7 @@ import com.shopledger.util.Page;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public class TransactionService {
 
@@ -17,6 +18,11 @@ public class TransactionService {
     public Page<Transaction> search(String type, Long categoryId, LocalDate start, LocalDate end,
                                     String keyword, int page, int size) {
         return transactionDao.search(type, categoryId, start, end, keyword, Math.max(1, page), size);
+    }
+
+    public List<Transaction> listAll(String type, Long categoryId, LocalDate start, LocalDate end,
+                                     String keyword) {
+        return transactionDao.listAll(type, categoryId, start, end, keyword);
     }
 
     public Transaction findById(long id) {
