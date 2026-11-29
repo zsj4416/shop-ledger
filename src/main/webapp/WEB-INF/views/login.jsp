@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -92,7 +92,7 @@
             <div class="mock-total"><span>今日结余</span><strong>¥ 457.50</strong></div>
         </div>
 
-        <div class="login-foot">Jakarta EE · Servlet + JSP + MySQL · 本地部署，数据留在自己手里</div>
+        <div class="login-foot">JavaEE8 · Servlet + JSP + MySQL · 本地部署，数据留在自己手里</div>
     </section>
 
     <section class="login-panel">
