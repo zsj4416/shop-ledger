@@ -3,9 +3,9 @@ package com.shopledger.web;
 import com.shopledger.util.Db;
 import com.shopledger.service.SeedData;
 
-import jakarta.servlet.ServletContextEvent;
-import jakarta.servlet.ServletContextListener;
-import jakarta.servlet.annotation.WebListener;
+import javax.servlet.ServletContextEvent;
+import javax.servlet.ServletContextListener;
+import javax.servlet.annotation.WebListener;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
