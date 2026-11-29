@@ -196,6 +196,24 @@ cp target/shop-ledger.war "$CATALINA_HOME/webapps/"
 
 首次登录后可在数据库 `users` 表中替换账号（密码使用 PBKDF2 哈希，建议通过代码生成，不要直接存明文）。
 
+
+## 部署
+
+脱离 IDE 的完整部署步骤（环境前提、数据库初始化、构建、部署、验证、故障排查）见
+[DEPLOY.md](DEPLOY.md)。部署完成后可以先跑健康检查与冒烟脚本：
+
+```bash
+curl -s http://localhost:8080/shop-ledger/health
+./scripts/smoke.sh
+```
+
+仓库同时提供 `Dockerfile` 与 `docker-compose.yml`，可用 `docker compose up -d --build`
+一键起 MySQL 8 与应用（端口 8081），详见 DEPLOY.md 第 11 节。
+
+## 配对部署验证
+
+本项目已由搭档在独立环境中部署验证：**【待搭档完成后填写：姓名 / 系统版本 / 浏览器 / 结果 / 截图或 issue 链接】**。
+
 ## 使用提示
 
 - **记一笔**：顶栏「记一笔」或收支页右上角「新增收支」。
