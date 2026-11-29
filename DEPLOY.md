@@ -206,3 +206,70 @@ rm -rf ${CATALINA_HOME}/webapps/shop-ledger ${CATALINA_HOME}/webapps/shop-ledger
 ```
 
 重新部署时注意先删掉旧的解压目录，否则 Tomcat 可能继续使用缓存里的旧文件。
+---
+
+## 10. 健康检查与冒烟脚本
+
+部署完成后不必打开浏览器，先打健康检查接口：
+
+```bash
+curl -s http://localhost:8080/shop-ledger/health
+# {"status":"UP","db":"MySQL","context":"/shop-ledger","time":"2026-11-29 13:47:00"}
+```
+
+- `200` 表示应用与数据库都就绪；
+- `503` 表示 Tomcat 起来了但数据库连不上，`db` 字段会给出异常类名与消息；
+- 该接口已加入 `AuthFilter` 白名单，不需要登录。
+
+也可以直接跑仓库里的冒烟脚本，它会依次检查健康检查、登录页和未登录跳转：
+
+```bash
+./scripts/smoke.sh
+# PASS  健康检查  HTTP 200
+# PASS  登录页    HTTP 200
+# PASS  未登录跳转 HTTP 302
+# 全部通过：http://localhost:8080/shop-ledger
+```
+
+换环境时把地址作为参数传入即可，例如部署在 Docker 里监听 8081：
+
+```bash
+./scripts/smoke.sh http://localhost:8081/shop-ledger
+```
+
+---
+
+## 11. 用 Docker Compose 一键启动（可选）
+
+仓库根目录提供 `Dockerfile` 与 `docker-compose.yml`，镜像基于 `tomcat:9.0-jdk8-temurin`，
+MySQL 固定 `mysql:8.0`，应用端口映射到宿主机的 8081，数据库映射到 3307，避免与本机实例冲突。
+
+```bash
+mvn clean package -DskipTests          # 先构建 WAR，镜像只负责搬运
+export SHOP_DB_PASSWORD='换成你自己的密码'
+docker compose up -d --build
+docker compose ps                      # 等 db 变成 healthy
+./scripts/smoke.sh http://localhost:8081/shop-ledger
+docker compose logs -f app             # 出问题时看这里
+docker compose down -v                 # 连数据卷一起清掉
+```
+
+说明两点：
+
+1. 容器里的数据库由 `mysql:8.0` 镜像首次启动时创建（`MYSQL_DATABASE` / `MYSQL_USER`），
+   应用启动时会自己跑 `schema.sql`，因此**不需要**再执行 `database/init.sql`——
+   那个脚本里写的是本地账号和密码，在容器里反而会冲突。
+2. 连接参数通过 `SHOP_DB_URL` / `SHOP_DB_USERNAME` / `SHOP_DB_PASSWORD` 环境变量注入，
+   镜像里没有明文密码；本地运行时这三个变量不存在，就退回读 `db.properties`。
+
+---
+
+## 12. 故障分支速查（F1–F5）
+
+| 编号 | 现象 | 首查位置 | 处理 |
+|---|---|---|---|
+| F1 | 8080/8081 端口被占用，Tomcat 起不来或 compose 报 port is already allocated | `lsof -i :8080`、`docker ps` | 释放端口或改 `conf/server.xml` / compose 的端口映射 |
+| F2 | `/health` 返回 503，`db` 字段是 `Communications link failure` | `docker compose ps`、`db.properties` 的 host | 数据库没起来或 host 写成了 `localhost`（容器里应为服务名 `db`） |
+| F3 | 部署后 404，日志里没有应用名 | `${CATALINA_HOME}/webapps`、`logs/catalina.out` | WAR 名与上下文路径不一致；确认访问 `/shop-ledger/...` |
+| F4 | 启动报 `NoClassDefFoundError: javax/servlet/Servlet` | Tomcat 版本 | 用了 Tomcat 10+，换回 9.0.x |
+| F5 | WAR 放进 webapps 但目录没解压 | 文件权限、`logs/catalina.out` | 确认 WAR 完整、`webapps` 可写，必要时删除旧的解压目录 |
