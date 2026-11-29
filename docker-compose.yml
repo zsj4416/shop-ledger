@@ -1,0 +1,40 @@
+# 一键启动 MySQL 8 + 应用；应用镜像基于 Tomcat 9，端口 8081 避免与本机 8080 冲突
+services:
+  db:
+    image: mysql:8.0
+    container_name: shop-ledger-db
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: shop_ledger
+      MYSQL_USER: shop_ledger_app
+      MYSQL_PASSWORD: ${SHOP_DB_PASSWORD:-ShopLedger_2026_App}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123456}
+    ports:
+      - "3307:3306"
+    volumes:
+      - shop-ledger-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shop-ledger-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SHOP_DB_URL: "jdbc:mysql://db:3306/shop_ledger?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+      SHOP_DB_USERNAME: shop_ledger_app
+      SHOP_DB_PASSWORD: ${SHOP_DB_PASSWORD:-ShopLedger_2026_App}
+    ports:
+      - "8081:8080"
+
+volumes:
+  shop-ledger-data:
