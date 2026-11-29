@@ -107,10 +107,10 @@ MySQL（HikariCP 连接池）
 
 ### 1. 环境要求
 
-- JDK 17 或更高版本（开发机为 JDK 24.0.2）
-- Maven 3.6+
-- MySQL 5.7+（已在 MySQL 9.x 验证）
-- Tomcat 10.1.x（已用 Tomcat 10.1.55 验证）
+- JDK 8 或 11（开发机为 Oracle JDK 1.8.0_503）
+- Maven 3.8+
+- MySQL 8.0+（本机为 9.7.0，可正常运行）
+- Tomcat 9.0.x（已用 Tomcat 9.0.122 验证）
 
 ### 2. 获取代码
 
@@ -160,9 +160,9 @@ mvn clean package
 产物：`target/shop-ledger.war`。
 
 > 如果 Maven 使用了 JRE 而不是 JDK，会提示 “No compiler is provided in this environment”，请把 `JAVA_HOME` 指向 JDK，例如：
-> `export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-24.jdk/Contents/Home`
+> `export JAVA_HOME=/Library/Java/JavaVirtualMachines/jdk-1.8.jdk/Contents/Home`
 
-### 5. 部署到 Tomcat 10.1
+### 5. 部署到 Tomcat 9
 
 把 `target/shop-ledger.war` 复制到 Tomcat 的 `webapps/` 目录，启动 Tomcat：
 
@@ -176,11 +176,11 @@ cp target/shop-ledger.war "$CATALINA_HOME/webapps/"
 ### 6. 在 IntelliJ IDEA 中运行
 
 1. `File → Open`，选择本项目的 `pom.xml`（或项目根目录），以 Maven 项目打开。
-2. `File → Project Structure → Project`，SDK 选择 **JDK 17 或更高**（开发机为 24），Language level 选择 **17**。
+2. `File → Project Structure → Project`，SDK 选择 **JDK 1.8 或 11**，Language level 选择 **8**。
 3. 确认 `src/main/resources/db.properties` 已按上面的步骤创建。
 4. 等待 Maven 依赖下载完成（`pom.xml` 右键 → Maven → Reload project）。
 5. 新建 Tomcat 运行配置：
-   - Application server：**Tomcat 10.1.55**；
+   - Application server：**Tomcat 9.0.122**；
    - Deployment：`shop-ledger:war exploded`；
    - Application context：`/shop-ledger`；
    - HTTP port：`8080`。
@@ -242,7 +242,7 @@ Tomcat 版本不对。请使用 **Tomcat 9.0.x**；Tomcat 10+ 用的是 `jakarta
 
 ## 已验证项
 
-已在 Tomcat 10.1.55 + JDK 24.0.2 + MySQL 9.x 环境完成：
+已在 Tomcat 9.0.122 + JDK 1.8.0_503 + MySQL 9.7.0 环境完成：
 
 - 登录/退出、未登录拦截、登录后跳回原页面、404 错误页；
 - 总览、收支、商品、库存、报表、提醒、分类全部页面渲染；
