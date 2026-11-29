@@ -2,7 +2,7 @@
 
 面向小便利店、杂货店、奶茶店等小型店铺的轻量级 Web 管理系统，覆盖**收支记账、商品档案、库存流水、经营报表、提醒待办**五个核心场景。
 
-项目使用 **Jakarta EE（Servlet + JSP + JDBC）** 开发，前端为本地化的 Bootstrap 5 + Chart.js，不依赖任何 CDN，可离线运行。
+项目使用 **JavaEE8（`javax.*`，Servlet + JSP + JDBC）** 开发，前端为本地化的 Bootstrap 5 + Chart.js，不依赖任何 CDN，可离线运行。
 
 ## 功能
 
@@ -40,15 +40,15 @@
 
 | 层次 | 技术 |
 | --- | --- |
-| Web 层 | Jakarta Servlet 6.0、JSP 3.1、JSTL 3.0、Filter、Listener |
-| 持久层 | JDBC、HikariCP 6.3.0、MySQL Connector/J 8.0.33 |
+| Web 层 | Servlet 4.0（`javax.servlet`）、JSP 2.3、JSTL 1.2、Filter、Listener |
+| 持久层 | JDBC、HikariCP 4.0.3、MySQL Connector/J 8.0.33 |
 | 数据库 | MySQL 5.7 / 8.x / 9.x |
 | JSON | Gson 2.10.1 |
 | 前端 | Bootstrap 5.3.3、Bootstrap Icons 1.11.3、Chart.js 4.4.1（全部本地静态资源） |
 | 构建 | Maven 3.6+，打包为 WAR |
-| 运行 | **Tomcat 10.1.x**（`jakarta.servlet`），JDK 17+（开发机使用 JDK 24） |
+| 运行 | **Tomcat 9.0.x**（`javax.servlet`），JDK 8 / 11 |
 
-> 本项目使用 `jakarta.*` 命名空间，要求 Tomcat 10.1+；Tomcat 9 及更早版本使用 `javax.*`，不能直接部署。
+> 本项目使用 `javax.*` 命名空间，要求 Tomcat 9（不要用 Tomcat 10+，也不要把依赖换成 `jakarta.*`）。
 
 ## 系统架构
 
@@ -73,7 +73,7 @@ MySQL（HikariCP 连接池）
 视图层：JSP + JSTL + Bootstrap 5 + Chart.js
 ```
 
-项目采用原生 Servlet/JSP MVC，没有引入 Spring、Struts、JPA 等框架。Java EE（现 Jakarta EE）在这里是一组 Web 规范，而不是某个具体框架。
+项目采用原生 Servlet/JSP MVC，没有引入 Spring、Struts、JPA 等框架。Java EE 在这里是一组 Web 规范，而不是某个具体框架。
 
 ## 目录结构
 
@@ -219,9 +219,9 @@ cp target/shop-ledger.war "$CATALINA_HOME/webapps/"
 
 ## 常见问题
 
-**Q：部署后 404，或启动报 `ClassNotFoundException: jakarta.servlet.*`？**
+**Q：部署后 404，或启动报 `ClassNotFoundException: javax.servlet.*`？**
 
-Tomcat 版本不对。请使用 **Tomcat 10.1.x**；Tomcat 9 使用的是 `javax.servlet`，不能部署本项目。
+Tomcat 版本不对。请使用 **Tomcat 9.0.x**；Tomcat 10+ 用的是 `jakarta.servlet`，部署本项目会报 `NoClassDefFoundError`。
 
 **Q：启动报“数据库初始化失败”或“Access denied”？**
 
@@ -255,4 +255,4 @@ Tomcat 版本不对。请使用 **Tomcat 10.1.x**；Tomcat 9 使用的是 `javax
 
 ## 说明
 
-本项目为课程/学习用途的 Java Web 实践项目，使用原生 Jakarta EE Web 技术实现，适合作为 Servlet/JSP/JDBC 综合练习。
+本项目为课程/学习用途的 Java Web 实践项目，使用原生 JavaEE8 Web 技术实现，适合作为 Servlet/JSP/JDBC 综合练习。
