@@ -20,7 +20,8 @@ public class AuthFilter implements Filter {
         HttpServletResponse response = (HttpServletResponse) res;
         String path = request.getRequestURI().substring(request.getContextPath().length());
 
-        if (path.equals("/login") || path.startsWith("/assets/") || path.equals("/favicon.ico")) {
+        if (path.equals("/login") || path.equals("/health")
+                || path.startsWith("/assets/") || path.equals("/favicon.ico")) {
             chain.doFilter(req, res);
             return;
         }
