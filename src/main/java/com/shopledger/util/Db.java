@@ -35,6 +35,7 @@ public final class Db {
                 throw new IllegalStateException("找不到 db.properties 配置文件");
             }
             PROPS.load(in);
+            applyEnvOverrides();
             Class.forName(PROPS.getProperty("jdbc.driver", "com.mysql.cj.jdbc.Driver"));
             ensureDatabase();
             HikariConfig config = new HikariConfig();
@@ -50,6 +51,30 @@ public final class Db {
             initialized = true;
         } catch (Exception e) {
             throw new IllegalStateException("数据库初始化失败：" + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * 部署时的连接参数优先取环境变量，配置文件只作为本地开发的默认值。
+     * 这样镜像里不需要写入明文密码，换环境也不用改包内文件。
+     */
+    private static void applyEnvOverrides() {
+        override("jdbc.url", "SHOP_DB_URL", "DB_URL");
+        override("jdbc.username", "SHOP_DB_USERNAME", "DB_USERNAME");
+        override("jdbc.password", "SHOP_DB_PASSWORD", "DB_PASSWORD");
+    }
+
+    private static void override(String key, String... names) {
+        for (String name : names) {
+            String value = System.getenv(name);
+            if (value == null || value.trim().isEmpty()) {
+                value = System.getProperty(name);
+            }
+            if (value != null && !value.trim().isEmpty()) {
+                PROPS.setProperty(key, value.trim());
+                System.out.println("[config] " + key + " 来自环境变量 " + name);
+                return;
+            }
         }
     }
 
