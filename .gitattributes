@@ -1,0 +1,4 @@
+# Office 文档按二进制处理，避免 diff/换行转换破坏文件
+*.docx binary
+*.doc   binary
+*.pdf   binary
